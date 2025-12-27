@@ -1,2 +1,7 @@
-def filter_comments_by_author(comments, author):
-    pass
+from typing import Iterable
+
+from models.comment import Comment
+from models.user import User
+
+def filter_comments_by_author(comments: Iterable[Comment], author: User) -> list[Comment]:
+    return [c for c in comments if c.author_id == author.id]
