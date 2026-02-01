@@ -1,255 +1,84 @@
-## Домашняя работа 4
+# HW-04 Flask project
+Сделал Бюрчиев Тимур, БПИ 248
 
+## Установка и запуск
 
-### Формат сдачи домашки
+Перейдите в директорию проекта:
+```bash
+cd homeworks/hw-4-flask-project
+````
 
-- [формат](../../docs/homework-flow.md)
+Создайте виртуальное окружение и установите зависимости:
 
+```bash
+make venv
+make install
+```
 
-### Само дз + оценка
+Запустите сервер:
 
+```bash
+make run
+```
 
-- **на 1 балл**:
+После запуска сервер доступен по адресу:
 
-    создать пустой проект в корне репозитория с файлом `README.md` с каким то описанием и пустым `requirements.txt`
+* `http://127.0.0.1:5000`
 
+### Проверка ручек (в браузере)
 
-- **на 2 балла**:
+* `GET /` должен вернуть строку `My server`
+* `GET /author` должен вернуть JSON с полями `name`, `course`, `age`
+* `GET /sum?a=1&b=2` должен вернуть `{"sum": 3}`
+* `GET /sum?a=1` должен вернуть `{"sum": null}` (если отсутствует один из параметров)
 
-    добавить в корне проекта файл `server.py` и проинициализировать в нем приложение `flask`
+#### Скриншоты проверки ручек
 
-    ```python
-    from flask import Flask
-    
-    app = Flask(__name__)
-    
-  
-    @app.route("/")
-    def server_info():
-        return "My server"
-  
-  
-    if __name__ == "__main__":
-        app.run(debug=True, port=5000)
-    ```
-  
-    также в `requirements.txt` добавить зависимость для `flask` (можно без версии)
+![img.png](images/img.png)
+![img.png](images/img_author.png)
+![img.png](images/img_sum_ab.png)
+![img.png](images/img_sum_null.png)
 
+## Проверка через curl
 
-- **на 3 балла**: 
+Откройте второй терминал (пока сервер запущен) и выполните:
 
-    добавить в файле `server.py` вьюшку для того, чтобы узнать автора:
+```bash
+curl -s http://127.0.0.1:5000/
+echo
+curl -s http://127.0.0.1:5000/author
+echo
+curl -s "http://127.0.0.1:5000/sum?a=1&b=2"
+echo
+curl -s "http://127.0.0.1:5000/sum?a=1"
+echo
+```
 
-    ```python
-    ...
-  
-    from flask import jsonify
-    
-    ...
-    
-    @app.route("/author")
-    def author():
-        author = {
-            "name": "Stas",
-            "course": 3,
-            "age": 21,
-        }
-        return jsonify(author)
-  
-    ...
-    ```
-  
+Ожидаемые результаты:
 
-- **на 4 балла**: 
+* `/` : `My server`
+* `/author` : JSON с полями `name`, `course`, `age`
+* `/sum?a=1&b=2` : `{"sum": 3}`
+* `/sum?a=1` : `{"sum": null}`
 
-    добавить конфиг и зависимость в коде от конфига:
+## Тесты
 
-    создаем в корне файл `.env` и создаем там какие угодно настройки, например так:
+Запуск тестов:
 
-    ```dotenv
-    MODE=development
-    DEBUG=True
-    PORT=5000
-    ```
-  
-    далее добавляем пакет `dotenv` в `requirements.txt` и в файле `server.py` добавляем любое применение конфига:
-    
-    ```python
-    ...
-  
-    from dotenv import dotenv_values
-  
-    ...
-  
-    def get_port():
-        config = dotenv_values(".env")
-        if "PORT" in config:
-            return config["PORT"]
-        return 5000
-    
-    ...
-    ```
-  
-    затем используем это в запуске приложение в том же файле `server.py`:
+```bash
+make test
+```
 
-    ```python
-    ...
-  
-    if __name__ == "__main__":
-        app.run(debug=True, port=get_port())
-    ```
+Ожидается, что все тесты будут `PASSED`.
 
+#### Скриншот результата тестов
 
-- **на 5 баллов**:
+![img.png](images/img_make_test.png)
 
-    надо добавить файлик `Makefile` и описать в нем любой конфиг управления проектом, например так(для `macOS`):
+## Очистка окружения
 
-    ```makefile
-    PIP := venv/bin/pip
-    PYTHON3 := venv/bin/python3
-    
-    clear:
-        rm -rf venv
-    
-    venv:
-        python3 -m venv venv
-    
-    install_requirements:
-        ${PIP} install -r requirements.txt
-    
-    run:
-        ${PYTHON3} server.py
+Удалить виртуальное окружение:
 
-    ```
-  
-
-- **на 6 баллов**: 
-      
-    добавить ручку, которая умела бы складывать числа из параметров - в файл `server.py` добавить:
-    
-    ```python
-    ...
-    
-    from flask import request
-  
-    ...
-  
-    @app.route("/sum")
-    def runner():
-        a = request.args.get('a', type=int)
-        b = request.args.get('b', type=int)
-        return jsonify({'sum': a + b})
-  
-    ...
-
-    ```
-  
-    пример гет запроса: `http://localhost:5000/sum?a=1&b=2`
-
-
-- **на 7 баллов**:
-
-    вынести сумму как функцию в контроллер:
-
-    + создать в корне `controllers.py` с подобным содержанием:
-        
-        ```python
-        def operation(a, b):
-            if (a == None) or (b == None):
-                return None
-            return a + b
-        ```
-    
-    + добавить в `server.py` использование контроллера:
-
-        ```python
-        ...
-
-        from .controllers import operation
-
-        ...
-
-        @app.route("/sum")
-        def runner():
-            a = request.args.get('a', type=int)
-            b = request.args.get('b', type=int)
-            return jsonify({'sum': operation(a, b)})
-
-        ...
-        ```
-    
-- **на 8 баллов**: 
-
-    покрыть контроллер тестами
-
-    + добавляем пакет `pytest` в `requirements.txt`
-    + добавлем в корне файл `test_controllers.py`:
-
-        ```python
-        import pytest
-        from .controllers import operation
-      
-      
-        @pytest.mark.parametrize('a, b, expected', [(1, 2, 3), (5, -4, 1), (7, 8, 15)]
-        def test_operation(a, b, expected):
-            received = operation(a, b)
-            assert received == expected
-        ```
-    + в файле `Makefile` добавляем сценарий для тестов:
-  
-        ```makefile
-        ...
-      
-        TESTS := venv/bin/pytest -v ./test_controllers.py
-      
-        ...
-      
-        test:
-            ${TESTS}
-        ```
-- **на 9 баллов**:
-
-    добавить тайпинги где захочется
-    
-    + можно типизировать функцию извлечения порта из конфига
-  
-        ```python
-        ...
-      
-        def get_port() -> int:
-            config = dotenv_values(".env")
-            if "PORT" in config:
-                return config["PORT"]
-            return 5000
-        ...
-        ```
-        
-    + можно типизировать контроллер
-
-        ```python
-        def operation(a: int, b: int) -> int:
-            if (a == None) or (b == None):
-                return None
-            return a + b
-        ```
-
-    + можно типизировать тесты
-
-        ```python
-        @pytest.mark.parametrize('a, b, expected', [(1, 2, 3), (5, -4, 1), (7, 8, 15)]
-        def test_operation(a: int, b: int, expected: int) -> None:
-            received = operation(a, b)
-            assert received == expected
-        ```
-
-    + можно все что еще захочется
-
-- **А если все это заработает, то будет 10!**
-
-### Дедлайны
-
-- Дедлайн без понижающего коэффициента: **01.02.2026**
-- Дедлайн с понижающим коэффициентом 0.5: **14.02.2026**
-- Далее понижающий коэффицент равен 0.1 и не сгорает
-
-Финальный дедлайн по всем ДЗ - 22.03.2026 (22 марта) !!!
+```bash
+make clear
+```
