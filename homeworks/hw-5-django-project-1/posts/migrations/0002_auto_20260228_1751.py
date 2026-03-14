@@ -1,6 +1,7 @@
 from django.db import migrations
 from django.contrib.auth.hashers import make_password
 
+
 def create_mock_data(apps, schema_editor):
     User = apps.get_model('auth', 'User')
     Post = apps.get_model('posts', 'Post')
@@ -15,8 +16,8 @@ def create_mock_data(apps, schema_editor):
     Comment.objects.create(author=user2, post=post1, text='Отличная работа!')
     Comment.objects.create(author=user1, post=post2, text='Комментарий 2.')
 
-class Migration(migrations.Migration):
 
+class Migration(migrations.Migration):
     dependencies = [
         ('posts', '0001_initial'),
     ]

@@ -12,3 +12,6 @@ docker-up:
 
 docker-down:
 	docker-compose down
+
+test:
+	docker exec -it hw6_web python manage.py test
